@@ -1,0 +1,56 @@
+// Client for the graphmap-core HTTP service (POST /route).
+import type { LineString } from 'geojson';
+
+/** [lng, lat], the order MapLibre and GeoJSON use. */
+export type LngLat = [number, number];
+
+export type Algorithm = 'alt' | 'dijkstra';
+
+export interface RouteResponse {
+  distance_km: number;
+  geometry: LineString;
+  stats: {
+    settled: number;
+    blocked_nodes: number;
+    time_ms: number;
+  };
+}
+
+/** Error body the server sends with 4xx `{ error, message }`. */
+export class ApiError extends Error {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
+export async function fetchRoute(
+  points: LngLat[],
+  algorithm: Algorithm,
+  signal?: AbortSignal,
+): Promise<RouteResponse> {
+  const res = await fetch(`${API_URL}/route`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    // The server takes [lat, lon], the map gives [lng, lat]
+    body: JSON.stringify({
+      points: points.map(([lng, lat]) => [lat, lng]),
+      algorithm,
+    }),
+    signal,
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(
+      body?.error ?? 'http_error',
+      body?.message ?? `Server responded with ${res.status}`,
+    );
+  }
+
+  return res.json();
+}
