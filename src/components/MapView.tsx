@@ -3,6 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import Map, { Layer, Marker, NavigationControl, ScaleControl, Source } from 'react-map-gl/maplibre';
 
+import { ThreatDraw } from '@/components/ThreatDraw';
 import { useRoute } from '@/hooks/useRoute';
 import { useRouteStore } from '@/store';
 
@@ -27,6 +28,7 @@ export function MapView() {
   const points = useRouteStore((s) => s.points);
   const addPoint = useRouteStore((s) => s.addPoint);
   const movePoint = useRouteStore((s) => s.movePoint);
+  const mode = useRouteStore((s) => s.mode);
   const { data: route, error } = useRoute();
 
   return (
@@ -39,10 +41,12 @@ export function MapView() {
       maxBounds={MAX_BOUNDS}
       style={{ width: '100%', height: '100%' }}
       cursor="crosshair"
-      onClick={(e) => addPoint([e.lngLat.lng, e.lngLat.lat])}
+      onClick={(e) => mode === 'route' && addPoint([e.lngLat.lng, e.lngLat.lat])}
     >
       <NavigationControl position="top-right" />
       <ScaleControl position="bottom-right" />
+
+      <ThreatDraw />
 
       {route && !error && (
         <Source id="route" type="geojson" data={route.geometry}>
