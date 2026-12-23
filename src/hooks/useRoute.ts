@@ -7,10 +7,11 @@ import { useRouteStore } from '@/store';
 export function useRoute() {
   const points = useRouteStore((s) => s.points);
   const algorithm = useRouteStore((s) => s.algorithm);
+  const threats = useRouteStore((s) => s.threats);
 
   return useQuery({
-    queryKey: ['route', points, algorithm],
-    queryFn: ({ signal }) => fetchRoute(points, algorithm, signal),
+    queryKey: ['route', points, threats, algorithm],
+    queryFn: ({ signal }) => fetchRoute(points, threats, algorithm, signal),
     enabled: points.length >= 2,
     // Keep the old line on screen while a new route loads (e.g. after a drag),
     // but not after the points were cleared
