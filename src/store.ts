@@ -33,7 +33,7 @@ export const useRouteStore = create<RouteState>()((set) => ({
     })),
 
   // Clear everything: route points and threat zones
-  clear: () => set({ points: [] }),
+  clear: () => set({ points: [], threats: [] }),
 
   setThreats: (threats) => set({ threats }),
   setMode: (mode) => set({ mode }),

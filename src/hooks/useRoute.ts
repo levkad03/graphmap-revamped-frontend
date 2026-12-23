@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchRoute } from '@/lib/api';
 import { useRouteStore } from '@/store';
 
-/** Route for the current points. Refetches whenever points or algorithm change. */
+/** Route for the current points. Refetches whenever points, threats or algorithm change. */
 export function useRoute() {
   const points = useRouteStore((s) => s.points);
   const algorithm = useRouteStore((s) => s.algorithm);

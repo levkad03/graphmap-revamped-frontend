@@ -1,6 +1,5 @@
 // Client for the graphmap-core HTTP service (POST /route).
 import type { LineString } from 'geojson';
-import { LngLat } from 'react-map-gl/mapbox-legacy';
 
 /** [lng, lat], the order MapLibre and GeoJSON use. */
 export type LngLat = [number, number];

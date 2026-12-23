@@ -35,13 +35,13 @@ export function RoutePanel() {
           <dt className="text-muted-foreground">Search time</dt>
           <dd className="text-right">{route.stats.time_ms.toFixed(2)} ms</dd>
           <dt className="text-muted-foreground">Nodes settled</dt>
+          <dd className="text-right">{route.stats.settled.toLocaleString()}</dd>
           {threats.length > 0 && (
             <>
               <dt className="text-muted-foreground">Blocked nodes</dt>
               <dd className="text-right">{route.stats.blocked_nodes.toLocaleString()}</dd>
             </>
           )}
-          <dd className="text-right">{route.stats.settled.toLocaleString()}</dd>
         </dl>
       )}
 
