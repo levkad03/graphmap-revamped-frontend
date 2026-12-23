@@ -5,14 +5,19 @@ import { useRouteStore } from '@/store';
 export function RoutePanel() {
   const points = useRouteStore((s) => s.points);
   const clear = useRouteStore((s) => s.clear);
+  const threats = useRouteStore((s) => s.threats);
+  const mode = useRouteStore((s) => s.mode);
+  const setMode = useRouteStore((s) => s.setMode);
   const { data: route, error, isFetching } = useRoute();
 
   const hint =
-    points.length === 0
-      ? 'Click the map to set the start'
-      : points.length === 1
-        ? 'Click the map to set the end'
-        : 'Drag the markers to change the route';
+    mode === 'draw'
+      ? 'Click to add zone corners, click the first one to finish'
+      : points.length === 0
+        ? 'Click the map to set the start'
+        : points.length === 1
+          ? 'Click the map to set the end'
+          : 'Drag the markers to change the route';
 
   return (
     <div className="absolute top-4 left-4 w-72 space-y-3 rounded-lg bg-background/95 p-4 shadow-md">
@@ -30,15 +35,33 @@ export function RoutePanel() {
           <dt className="text-muted-foreground">Search time</dt>
           <dd className="text-right">{route.stats.time_ms.toFixed(2)} ms</dd>
           <dt className="text-muted-foreground">Nodes settled</dt>
+          {threats.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">Blocked nodes</dt>
+              <dd className="text-right">{route.stats.blocked_nodes.toLocaleString()}</dd>
+            </>
+          )}
           <dd className="text-right">{route.stats.settled.toLocaleString()}</dd>
         </dl>
       )}
 
-      <div className="flex items-center justify-between">
-        <Button variant="outline" size="sm" onClick={clear} disabled={points.length === 0}>
+      <div className="flex items-center gap-2">
+        <Button
+          variant={mode === 'draw' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setMode(mode === 'draw' ? 'route' : 'draw')}
+        >
+          {mode === 'draw' ? 'Cancel zone' : 'Draw zone'}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={clear}
+          disabled={points.length === 0 && threats.length === 0}
+        >
           Clear
         </Button>
-        {isFetching && <span className="text-xs text-muted-foreground">Routing…</span>}
+        {isFetching && <span className="ml-auto text-xs text-muted-foreground">Routing…</span>}
       </div>
     </div>
   );
