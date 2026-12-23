@@ -1,5 +1,6 @@
 // Client for the graphmap-core HTTP service (POST /route).
 import type { LineString } from 'geojson';
+import { LngLat } from 'react-map-gl/mapbox-legacy';
 
 /** [lng, lat], the order MapLibre and GeoJSON use. */
 export type LngLat = [number, number];
@@ -28,8 +29,14 @@ export class ApiError extends Error {
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
+/** A threat zone: polygon ring as [lng, lat] points. */
+export type Zone = LngLat[];
+
+const toLatLon = ([lng, lat]: LngLat) => [lat, lng];
+
 export async function fetchRoute(
   points: LngLat[],
+  threats: Zone[],
   algorithm: Algorithm,
   signal?: AbortSignal,
 ): Promise<RouteResponse> {
@@ -38,7 +45,8 @@ export async function fetchRoute(
     headers: { 'content-type': 'application/json' },
     // The server takes [lat, lon], the map gives [lng, lat]
     body: JSON.stringify({
-      points: points.map(([lng, lat]) => [lat, lng]),
+      points: points.map(toLatLon),
+      threats: threats.map((zone) => zone.map(toLatLon)),
       algorithm,
     }),
     signal,
