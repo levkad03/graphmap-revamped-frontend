@@ -16,6 +16,7 @@ interface RouteState {
   clear: () => void;
   setThreats: (threats: Zone[]) => void;
   setMode: (mode: MapMode) => void;
+  setAlgorithm: (algorithm: Algorithm) => void;
 }
 
 export const useRouteStore = create<RouteState>()((set) => ({
@@ -37,4 +38,5 @@ export const useRouteStore = create<RouteState>()((set) => ({
 
   setThreats: (threats) => set({ threats }),
   setMode: (mode) => set({ mode }),
+  setAlgorithm: (algorithm) => set({ algorithm }),
 }));
