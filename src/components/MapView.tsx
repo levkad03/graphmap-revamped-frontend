@@ -1,10 +1,13 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
+import type { FeatureCollection, Polygon } from 'geojson';
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { useMemo } from 'react';
 import Map, { Layer, Marker, NavigationControl, ScaleControl, Source } from 'react-map-gl/maplibre';
 
 import { ThreatDraw } from '@/components/ThreatDraw';
 import { useRoute } from '@/hooks/useRoute';
+import { useSavedZones } from '@/hooks/useThreats';
 import { useRouteStore } from '@/store';
 
 /// MapLibre looks for its worker file next to its own JS file, but Vite moves
@@ -24,12 +27,28 @@ const MAX_BOUNDS: [number, number, number, number] = [18, 42, 44, 54];
 
 const MARKER_COLORS = ['#16a34a', '#dc2626']; // start green, end red
 
+// Saved zones are orange, zones being drawn are red (Terra Draw)
+const SAVED_ZONE_COLOR = '#ea580c';
+
 export function MapView() {
   const points = useRouteStore((s) => s.points);
   const addPoint = useRouteStore((s) => s.addPoint);
   const movePoint = useRouteStore((s) => s.movePoint);
   const mode = useRouteStore((s) => s.mode);
   const { data: route, error } = useRoute();
+  const { data: saved } = useSavedZones();
+
+  const savedZones = useMemo<FeatureCollection<Polygon>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: (saved ?? []).map((z) => ({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Polygon', coordinates: [z.zone] },
+      })),
+    }),
+    [saved],
+  );
 
   return (
     <Map
@@ -45,6 +64,19 @@ export function MapView() {
     >
       <NavigationControl position="top-right" />
       <ScaleControl position="bottom-right" />
+
+      <Source id="saved-zones" type="geojson" data={savedZones}>
+        <Layer
+          id="saved-zones-fill"
+          type="fill"
+          paint={{ 'fill-color': SAVED_ZONE_COLOR, 'fill-opacity': 0.25 }}
+        />
+        <Layer
+          id="saved-zones-line"
+          type="line"
+          paint={{ 'line-color': SAVED_ZONE_COLOR, 'line-width': 2 }}
+        />
+      </Source>
 
       <ThreatDraw />
 
